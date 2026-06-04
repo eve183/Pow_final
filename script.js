@@ -1,56 +1,158 @@
-const formulario=document.getElementById("formulario");
+console.log("Sitio cargado correctamente");
 
-if(formulario){
+const formulario = document.getElementById("formularioContacto");
 
-formulario.addEventListener("submit",function(e){
+if (formulario) {
+  formulario.addEventListener("submit", (e) => {
+    e.preventDefault();
 
-e.preventDefault();
+    const datos = {
+      nombre: formulario.nombre.value.trim(),
+      correo: formulario.correo.value.trim(),
+      telefono: formulario.telefono.value.trim(),
+      asunto: formulario.asunto.value.trim(),
+      mensaje: formulario.mensaje.value.trim(),
+    };
 
-let nombre=document.getElementById("nombre").value;
-let correo=document.getElementById("correo").value;
-let telefono=document.getElementById("telefono").value;
-let mensaje=document.getElementById("mensaje").value;
+    const nombreValido = /^[a-zA-ZÁÉÍÓÚáéíóúñÑ\s]{3,}$/;
 
-if(nombre===""||correo===""||telefono===""||mensaje===""){
-alert("Todos los campos son obligatorios");
-return;
+    const correoValido = /^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$/;
+
+    const telefonoValido = /^[0-9]{10}$/;
+
+    if (!nombreValido.test(datos.nombre)) {
+      console.log("Nombre inválido");
+      return;
+    }
+
+    if (!correoValido.test(datos.correo)) {
+      console.log("Correo inválido");
+      return;
+    }
+
+    if (!telefonoValido.test(datos.telefono)) {
+      console.log("Teléfono inválido");
+      return;
+    }
+
+    if (datos.asunto.length < 3) {
+      console.log("Asunto inválido");
+      return;
+    }
+
+    if (datos.mensaje.length < 10) {
+      console.log("Mensaje inválido");
+      return;
+    }
+
+    console.log(datos);
+    console.log("Formulario enviado correctamente");
+  });
 }
 
-alert("Formulario enviado correctamente");
+const btnTema = document.getElementById("btnTema");
 
+if (btnTema) {
+  btnTema.addEventListener("click", () => {
+    localStorage.setItem("preferencia", "guardada");
+
+    console.log("Preferencia guardada");
+  });
+}
+
+const preferencia = localStorage.getItem("preferencia");
+
+if (preferencia) {
+  console.log("Preferencia encontrada");
+}
+
+const imagenes = document.querySelectorAll(".imagen-galeria");
+
+imagenes.forEach((imagen) => {
+  imagen.addEventListener("click", () => {
+    console.log("Imagen seleccionada");
+  });
 });
 
+const btnNoticias = document.getElementById("btnNoticias");
+
+const contenedorNoticias = document.getElementById("contenedorNoticias");
+
+if (btnNoticias) {
+  btnNoticias.addEventListener("click", cargarNoticias);
 }
 
-function cambiarTema(){
+function cargarNoticias() {
+  if (!contenedorNoticias) {
+    return;
+  }
 
-document.body.classList.toggle("oscuro");
+  console.log("Cargando noticias");
 
-if(document.body.classList.contains("oscuro")){
-localStorage.setItem("tema","oscuro");
-}else{
-localStorage.setItem("tema","claro");
+  fetch(
+    "https://newsapi.org/v2/everything?q=derechos%20mujeres%20colombia&language=es&pageSize=6&apiKey=228ea7ae49cb4a3e9d04c166fa1d093e",
+  )
+    .then((respuesta) => respuesta.json())
+
+    .then((datos) => {
+      contenedorNoticias.innerHTML = "";
+
+      datos.articles.forEach((noticia) => {
+        contenedorNoticias.innerHTML += `
+
+            <div class="col-md-4">
+
+                <div class="card noticia-card h-100">
+
+                    <img
+                    src="${noticia.urlToImage}"
+                    class="card-img-top"
+                    alt="Noticia">
+
+                    <div class="card-body">
+
+                        <h5 class="card-title">
+
+                            ${noticia.title}
+
+                        </h5>
+
+                        <p class="card-text">
+
+                            ${noticia.description || "Sin descripción disponible"}
+
+                        </p>
+
+                        <a
+                        href="${noticia.url}"
+                        target="_blank"
+                        class="btn btn-verde">
+
+                        Leer más
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            `;
+      });
+
+      console.log("Noticias cargadas correctamente");
+    })
+
+    .catch(() => {
+      console.log("Error al cargar noticias");
+    });
 }
 
-}
+const botonesServicio = document.querySelectorAll(".btn-servicio");
 
-window.onload=function(){
-
-if(localStorage.getItem("tema")==="oscuro"){
-document.body.classList.add("oscuro");
-}
-
-}
-
-fetch("https://api.open-meteo.com/v1/forecast?latitude=1.15&longitude=-76.65&current_weather=true")
-.then(response=>response.json())
-.then(data=>{
-
-let clima=document.getElementById("clima");
-
-if(clima){
-clima.innerHTML=
-`Temperatura actual: ${data.current_weather.temperature} °C`;
-}
-
+botonesServicio.forEach((boton) => {
+  boton.addEventListener("click", () => {
+    console.log("Servicio seleccionado");
+  });
 });
